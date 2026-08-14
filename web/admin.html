@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Admin panel — Nodir Biologiya</title>
+<link rel="stylesheet" href="/style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div class="hujayra-fon"></div>
+
+<div class="header">
+  <svg class="dna" width="110" height="130" viewBox="0 0 60 140" fill="none">
+    <path d="M14 0C14 18 46 24 46 42S14 66 14 84s32 24 32 42-32 6-32 14"
+          stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M46 0C46 18 14 24 14 42s32 24 32 42-32 6-32 24 32 6 32 32"
+          stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+    <g stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8">
+      <path d="M18 14h24M15 28h30M15 56h30M18 70h24M15 98h30M18 112h24"/>
+    </g>
+  </svg>
+  <div class="header-top">
+    <div class="logo"><span style="font-size:22px">🛠</span></div>
+    <div>
+      <div class="brand-nom">Admin panel</div>
+      <div class="brand-sub">Nodir Biologiya</div>
+    </div>
+  </div>
+  <h1 id="sahifaNom">Statistika</h1>
+  <p id="sahifaTavsif">Umumiy ko'rsatkichlar</p>
+</div>
+
+<div class="wrap">
+  <div class="tablar" id="tablar">
+    <button class="faol" onclick="korsat('stat',this)">📊 Statistika</button>
+    <button onclick="korsat('mavzular',this)">🧫 Mavzular</button>
+    <button onclick="korsat('videolar',this)">🎬 Videolar</button>
+    <button onclick="korsat('tolovlar',this)">💳 To'lovlar <span id="rozetka"></span></button>
+    <button onclick="korsat('oquvchilar',this)">👥 O'quvchilar</button>
+    <button onclick="korsat('xavfsizlik',this)">🔒 Xavfsizlik</button>
+  </div>
+
+  <div id="bStat" class="bolim faol"></div>
+  <div id="bMavzular" class="bolim"></div>
+  <div id="bVideolar" class="bolim"></div>
+  <div id="bTolovlar" class="bolim"></div>
+  <div id="bOquvchilar" class="bolim"></div>
+  <div id="bXavfsizlik" class="bolim"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-fon" id="modalFon" onclick="if(event.target===this)modalYop()">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="/admin.js"></script>
+</body>
+</html>

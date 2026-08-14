@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Nodir Biologiya — Video darslar</title>
+<link rel="stylesheet" href="/style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div class="hujayra-fon"></div>
+
+<!-- ====================== KIRISH / RO'YXAT ====================== -->
+<div id="auth" style="display:none">
+  <div class="header">
+    <svg class="dna" width="120" height="140" viewBox="0 0 60 140" fill="none">
+      <path d="M14 0C14 18 46 24 46 42S14 66 14 84s32 24 32 42-32 6-32 14"
+            stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M46 0C46 18 14 24 14 42s32 24 32 42-32 6-32 24 32 6 32 32"
+            stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <g stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8">
+        <path d="M18 14h24M15 28h30M15 56h30M18 70h24M15 98h30M18 112h24"/>
+      </g>
+    </svg>
+    <div class="header-top">
+      <div class="logo"><span style="font-size:22px">🧬</span></div>
+      <div>
+        <div class="brand-nom">Nodir Biologiya</div>
+        <div class="brand-sub">Azimov Nodir · Video darslar</div>
+      </div>
+    </div>
+    <h1 id="authSarlavha">Xush kelibsiz</h1>
+    <p id="authTavsif">Davom etish uchun hisobingizga kiring</p>
+  </div>
+
+  <div class="wrap">
+    <div class="tablar" style="margin-bottom:16px">
+      <button id="tabKirish" class="faol" onclick="authRejim('kirish')">Kirish</button>
+      <button id="tabRoyxat" onclick="authRejim('royxat')">Ro'yxatdan o'tish</button>
+    </div>
+
+    <!-- Kirish -->
+    <form id="formKirish" class="karta" onsubmit="kirish(event)">
+      <div class="maydon">
+        <label>Login</label>
+        <input name="login" autocomplete="username" placeholder="masalan: nodir2026" required>
+      </div>
+      <div class="maydon">
+        <label>Parol</label>
+        <input name="parol" type="password" autocomplete="current-password" placeholder="••••••" required>
+      </div>
+      <button class="btn" type="submit">Kirish</button>
+      <p class="kichik-matn" style="text-align:center;margin:13px 0 0">
+        Parolni unutdingizmi? Ustozga yozing — tiklab beradi.
+      </p>
+    </form>
+
+    <!-- Ro'yxat -->
+    <form id="formRoyxat" class="karta" style="display:none" onsubmit="royxat(event)">
+      <div class="xabar info">
+        <span>🔐</span>
+        <span>Login va parol <b>faqat sizniki</b>. Boshqaga bermang —
+        akkaunt baham ko'rilsa avtomatik bloklanadi.</span>
+      </div>
+      <div class="maydon">
+        <label>Ism-familiya</label>
+        <input name="ism" placeholder="Azimov Nodir" required>
+      </div>
+      <div class="maydon">
+        <label>Telefon raqam</label>
+        <input name="telefon" type="tel" placeholder="+998 90 123 45 67" required>
+      </div>
+      <div class="maydon">
+        <label>Login o'ylab toping</label>
+        <input name="login" autocomplete="username" placeholder="nodir2026" required>
+        <div class="yordam">4–20 ta belgi. Lotin harflari, raqam va _ ishlatiladi.</div>
+      </div>
+      <div class="maydon">
+        <label>Parol</label>
+        <input name="parol" type="password" autocomplete="new-password" placeholder="••••••" required>
+        <div class="yordam">Kamida 6 ta belgi. Yozib qo'ying — keyin kerak bo'ladi.</div>
+      </div>
+      <button class="btn" type="submit">Ro'yxatdan o'tish</button>
+    </form>
+  </div>
+</div>
+
+<!-- ====================== ASOSIY ILOVA ====================== -->
+<div id="ilova" style="display:none">
+  <div class="header">
+    <svg class="dna" width="110" height="130" viewBox="0 0 60 140" fill="none">
+      <path d="M14 0C14 18 46 24 46 42S14 66 14 84s32 24 32 42-32 6-32 14"
+            stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M46 0C46 18 14 24 14 42s32 24 32 42-32 6-32 24 32 6 32 32"
+            stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <g stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8">
+        <path d="M18 14h24M15 28h30M15 56h30M18 70h24M15 98h30M18 112h24"/>
+      </g>
+    </svg>
+    <div class="header-top">
+      <div class="logo"><span style="font-size:22px">🧬</span></div>
+      <div>
+        <div class="brand-nom">Nodir Biologiya</div>
+        <div class="brand-sub" id="salomIsm">—</div>
+      </div>
+    </div>
+    <h1 id="sahifaNom">Kurslar</h1>
+    <p id="sahifaTavsif">Mavzuni tanlang va darslarni boshlang</p>
+  </div>
+
+  <div class="wrap">
+    <!-- KATALOG -->
+    <div id="bKatalog" class="bolim faol">
+      <div id="katalogRoyxat"><div class="yuklanmoqda"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- MAVZU -->
+    <div id="bMavzu" class="bolim">
+      <button class="btn ikkilamchi kichik" style="margin-bottom:14px"
+              onclick="korsat('katalog')">← Orqaga</button>
+      <div id="mavzuTafsilot"></div>
+    </div>
+
+    <!-- TO'LOV -->
+    <div id="bTolov" class="bolim">
+      <button class="btn ikkilamchi kichik" style="margin-bottom:14px"
+              onclick="mavzuOch(joriyMavzu)">← Orqaga</button>
+      <div id="tolovTafsilot"></div>
+    </div>
+
+    <!-- MENING KURSLARIM -->
+    <div id="bMening" class="bolim">
+      <div id="meningRoyxat"><div class="yuklanmoqda"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- PROFIL -->
+    <div id="bProfil" class="bolim">
+      <div id="profilTafsilot"></div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button id="nKatalog" class="faol" onclick="korsat('katalog')">
+      <span class="ikon">🧫</span><span>Kurslar</span></button>
+    <button id="nMening" onclick="korsat('mening')">
+      <span class="ikon">📚</span><span>Mening</span></button>
+    <button id="nProfil" onclick="korsat('profil')">
+      <span class="ikon">👤</span><span>Profil</span></button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-fon" id="modalFon" onclick="if(event.target===this)modalYop()">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
