@@ -163,6 +163,16 @@ CREATE TABLE IF NOT EXISTS sozlama (
     kalit  TEXT PRIMARY KEY,
     qiymat TEXT
 );
+
+-- Katalog sahifasi tepasidagi reklama bannerlari (rasm + havola)
+CREATE TABLE IF NOT EXISTS bannerlar (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    rasm       TEXT NOT NULL,
+    havola     TEXT,
+    tartib     INTEGER DEFAULT 0,
+    faol       INTEGER DEFAULT 1,
+    created_at TEXT
+);
 """
 
 
@@ -559,6 +569,44 @@ def stat():
             "bugun_korish": q("SELECT COUNT(*) FROM korishlar WHERE sana=?", (bugun(),)),
             "faol_kirish": q("SELECT COUNT(*) FROM kirish"),
         }
+
+
+# =============================================================================
+#  BANNERLAR (reklama)
+# =============================================================================
+
+def banner_qosh(rasm, havola, tartib=0):
+    with db() as c:
+        cur = c.execute("""INSERT INTO bannerlar (rasm,havola,tartib,created_at)
+                           VALUES (?,?,?,?)""", (rasm, havola, tartib, hozir()))
+        return cur.lastrowid
+
+
+def bannerlar(faqat_faol=False):
+    with db() as c:
+        q = "SELECT * FROM bannerlar"
+        if faqat_faol:
+            q += " WHERE faol=1"
+        q += " ORDER BY tartib, id"
+        return c.execute(q).fetchall()
+
+
+def banner_ol(bid):
+    with db() as c:
+        return c.execute("SELECT * FROM bannerlar WHERE id=?", (bid,)).fetchone()
+
+
+def banner_yangila(bid, **f):
+    if not f:
+        return
+    sets = ", ".join(f"{k}=?" for k in f)
+    with db() as c:
+        c.execute(f"UPDATE bannerlar SET {sets} WHERE id=?", (*f.values(), bid))
+
+
+def banner_ochir(bid):
+    with db() as c:
+        c.execute("DELETE FROM bannerlar WHERE id=?", (bid,))
 
 
 def top_mavzular(limit=10):

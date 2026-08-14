@@ -54,6 +54,7 @@ const yuk = '<div class="yuklanmoqda"><div class="spinner"></div></div>';
 const SAHIFA = {
   stat: ['Statistika', 'Umumiy ko\'rsatkichlar'],
   mavzular: ['Mavzular', 'Kurslarni boshqarish'],
+  bannerlar: ['Bannerlar', 'Katalog tepasidagi reklama karuseli'],
   videolar: ['Videolar', 'Darslarni mavzuga biriktirish'],
   tolovlar: ['To\'lovlar', 'Cheklarni tasdiqlash'],
   oquvchilar: ['O\'quvchilar', 'Hisoblar va kirish huquqi'],
@@ -68,8 +69,8 @@ function korsat(nom, btn) {
   const [s, t] = SAHIFA[nom]; $('#sahifaNom').textContent = s;
   $('#sahifaTavsif').textContent = t;
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  ({ stat: statYukla, mavzular: mavzularYukla, videolar: videolarYukla,
-     tolovlar: tolovlarYukla, oquvchilar: oquvchilarYukla,
+  ({ stat: statYukla, mavzular: mavzularYukla, bannerlar: bannerlarYukla,
+     videolar: videolarYukla, tolovlar: tolovlarYukla, oquvchilar: oquvchilarYukla,
      xavfsizlik: xavfsizlikYukla })[nom]();
 }
 
@@ -217,6 +218,102 @@ async function mavzuOchir(id, nom) {
 async function mavzuOchirTasdiq(id) {
   try { await del('/admin/mavzu/' + id); modalYop(); toast('O\'chirildi', 'ok');
         mavzularYukla(); } catch (e) { toast(e.message, 'xato'); }
+}
+
+/* ==========================================================================
+   BANNERLAR (reklama)
+   ========================================================================== */
+
+async function bannerlarYukla() {
+  const el = $('#bBannerlar'); el.innerHTML = yuk;
+  try {
+    const { bannerlar } = await api('/admin/bannerlar');
+    el.innerHTML = `
+      <div class="xabar info">
+        <span>💡</span><span>Bu rasmlar o'quvchi ilovasida <b>Kurslar</b> sahifasi
+        tepasida karusel sifatida chiqadi. Bosilsa «Batafsil» havolasiga o'tadi.
+        Bir nechta banner qo'shsangiz, o'quvchi ularni surib ko'radi.</span></div>
+      <button class="btn" onclick="bannerForma()">➕ Yangi banner qo'shish</button>
+      <div class="bolim-sarlavha"><h2>Bannerlar</h2>
+        <span class="soni">${bannerlar.length} ta</span></div>
+      ${bannerlar.length ? bannerlar.map(b => `
+        <div class="qatorcha">
+          <div style="width:64px;height:40px;flex:0 0 64px;border-radius:9px;
+               background-image:url('/bannerlar/${esc(b.rasm)}');background-size:cover;
+               background-position:center;background-color:var(--border)"></div>
+          <div class="qatorcha-info">
+            <div class="qatorcha-nom">${b.havola
+              ? esc(b.havola.length > 34 ? b.havola.slice(0, 32) + '…' : b.havola)
+              : '<span class="kichik-matn">Havola yo\'q</span>'}
+              ${!b.faol ? '<span class="belgi kutmoqda">Yashirin</span>' : ''}</div>
+            <div class="qatorcha-meta">tartib ${b.tartib}</div>
+          </div>
+          <div class="amallar">
+            <button class="ikon-btn" onclick='bannerForma(${JSON.stringify(b)})'>✏️</button>
+            <button class="ikon-btn" onclick="bannerOchir(${b.id})">🗑</button>
+          </div>
+        </div>`).join('')
+        : bosh('🖼', 'Banner yo\'q', 'Reklama uchun birinchi rasmni qo\'shing.')}`;
+  } catch (e) { el.innerHTML = bosh('⚠️', 'Xatolik', e.message); }
+}
+
+function bannerForma(b) {
+  const yangi = !b;
+  b = b || { id: 0, havola: '', tartib: 0, faol: 1 };
+  modalOch(`
+    <h3>${yangi ? 'Yangi banner' : 'Bannerni tahrirlash'}</h3>
+    ${yangi ? `
+    <div class="maydon"><label>Rasm</label>
+      <input id="bnRasm" type="file" accept="image/*">
+      <div class="yordam">Kenglik balandlikdan katta rasm yaxshiroq ko'rinadi (masalan 16:7)</div>
+    </div>` : `<div class="maydon"><label>Rasm</label>
+      <div style="height:100px;border-radius:11px;background-size:cover;
+           background-position:center;background-color:var(--border);
+           background-image:url('/bannerlar/${esc(b.rasm)}')"></div>
+      <div class="yordam">Rasmni almashtirish uchun bannerni o'chirib qayta qo'shing</div></div>`}
+    <div class="maydon"><label>Havola (bosilganda ochiladi)</label>
+      <input id="bnHavola" value="${esc(b.havola || '')}" placeholder="https://...">
+      <div class="yordam">Bo'sh qoldirsangiz «Batafsil» tugmasi chiqmaydi</div></div>
+    <div class="maydon"><label>Tartib</label>
+      <input id="bnTartib" type="number" value="${b.tartib}"></div>
+    ${!yangi ? `
+    <div class="maydon">
+      <label style="display:flex;align-items:center;gap:9px;cursor:pointer">
+        <input type="checkbox" id="bnFaol" ${b.faol ? 'checked' : ''}
+               style="width:19px;height:19px">
+        <span>O'quvchilarga ko'rinsin</span></label></div>` : ''}
+    <button class="btn" onclick="bannerSaqla(${b.id})">Saqlash</button>`);
+}
+
+async function bannerSaqla(id) {
+  const havola = $('#bnHavola').value.trim();
+  const tartib = +$('#bnTartib').value || 0;
+  try {
+    if (!id) {
+      const f = $('#bnRasm').files[0];
+      if (!f) { toast('Rasm tanlang', 'xato'); return; }
+      if (f.size > 10 * 1024 * 1024) { toast('Rasm 10 MB dan katta', 'xato'); return; }
+      const fd = new FormData();
+      fd.append('rasm', f); fd.append('havola', havola); fd.append('tartib', tartib);
+      await api('/admin/banner', { method: 'POST', body: fd });
+    } else {
+      await put('/admin/banner/' + id,
+        { havola, tartib, faol: $('#bnFaol').checked ? 1 : 0 });
+    }
+    modalYop(); toast('Saqlandi', 'ok'); titra('medium'); bannerlarYukla();
+  } catch (e) { toast(e.message, 'xato'); }
+}
+
+function bannerOchir(id) {
+  modalOch(`
+    <h3>Banner o'chirilsinmi?</h3>
+    <p style="font-size:14px;color:var(--text-2)">Bu amalni qaytarib bo'lmaydi.</p>
+    <button class="btn xavf" onclick="bannerOchirTasdiq(${id})">Ha, o'chirilsin</button>
+    <button class="btn ikkilamchi" style="margin-top:9px" onclick="modalYop()">Bekor</button>`);
+}
+async function bannerOchirTasdiq(id) {
+  try { await del('/admin/banner/' + id); modalYop(); toast('O\'chirildi', 'ok');
+        bannerlarYukla(); } catch (e) { toast(e.message, 'xato'); }
 }
 
 /* ==========================================================================

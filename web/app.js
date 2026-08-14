@@ -148,7 +148,7 @@ function korsat(nom) {
   $('#sahifaTavsif').textContent = t;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  if (nom === 'katalog') katalogYukla();
+  if (nom === 'katalog') { reklamaYukla(); katalogYukla(); }
   if (nom === 'mening') meningYukla();
   if (nom === 'profil') profilYukla();
 }
@@ -156,6 +156,38 @@ function korsat(nom) {
 /* ==========================================================================
    KATALOG
    ========================================================================== */
+
+async function reklamaYukla() {
+  const el = $('#reklama');
+  try {
+    const { bannerlar } = await api('/bannerlar');
+    if (!bannerlar.length) { el.innerHTML = ''; return; }
+    el.innerHTML = `
+      <div class="reklama-karusel" id="reklamaKarusel" onscroll="reklamaNuqtaYangila()">
+        ${bannerlar.map(b => `
+          <div class="reklama-slayd" style="background-image:url('/bannerlar/${esc(b.rasm)}')">
+            ${b.havola ? `<button class="reklama-batafsil"
+              onclick="reklamaOch('${esc(b.havola)}')">Batafsil →</button>` : ''}
+          </div>`).join('')}
+      </div>
+      ${bannerlar.length > 1 ? `<div class="reklama-nuqtalar" id="reklamaNuqtalar">
+        ${bannerlar.map((_, i) => `<span class="${i === 0 ? 'faol' : ''}"></span>`).join('')}
+      </div>` : ''}`;
+  } catch (e) { el.innerHTML = ''; }
+}
+
+function reklamaNuqtaYangila() {
+  const k = $('#reklamaKarusel'), n = $('#reklamaNuqtalar');
+  if (!k || !n) return;
+  const i = Math.round(k.scrollLeft / k.clientWidth);
+  n.querySelectorAll('span').forEach((s, j) => s.classList.toggle('faol', j === i));
+}
+
+function reklamaOch(havola) {
+  titra();
+  if (TG?.openLink) TG.openLink(havola);
+  else window.open(havola, '_blank');
+}
 
 async function katalogYukla() {
   const el = $('#katalogRoyxat');

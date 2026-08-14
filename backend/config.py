@@ -32,6 +32,8 @@ VALYUTA = "so'm"
 DB_PATH = os.getenv("DB_PATH", str(ROOT / "baza.db"))
 CHEK_DIR = Path(os.getenv("CHEK_DIR", str(ROOT / "cheklar")))
 CHEK_DIR.mkdir(parents=True, exist_ok=True)
+BANNER_DIR = Path(os.getenv("BANNER_DIR", str(ROOT / "bannerlar")))
+BANNER_DIR.mkdir(parents=True, exist_ok=True)
 WEB_DIR = ROOT / "web"
 
 TZ = ZoneInfo(os.getenv("TZ_NAME", "Asia/Tashkent"))

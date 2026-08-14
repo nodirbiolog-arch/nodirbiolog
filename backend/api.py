@@ -216,6 +216,11 @@ async def mening(u=Depends(joriy)):
     return {"mavzular": qatorlar(db.mening_mavzularim(u["id"]))}
 
 
+@app.get("/api/bannerlar")
+async def bannerlar_royxat(u=Depends(joriy)):
+    return {"bannerlar": qatorlar(db.bannerlar(faqat_faol=True))}
+
+
 # =============================================================================
 #  TO'LOV
 # =============================================================================
@@ -475,6 +480,46 @@ async def a_parol_tikla(uid: int, d: dict, u=Depends(joriy_admin)):
     return {"ok": True}
 
 
+# --- Bannerlar (reklama) ---
+
+BANNER_KENGAYTMALAR = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+@app.get("/api/admin/bannerlar")
+async def a_bannerlar(u=Depends(joriy_admin)):
+    return {"bannerlar": qatorlar(db.bannerlar(faqat_faol=False))}
+
+
+@app.post("/api/admin/banner")
+async def a_banner_qosh(rasm: UploadFile = File(...), havola: str = Form(""),
+                        tartib: int = Form(0), u=Depends(joriy_admin)):
+    kengaytma = Path(rasm.filename or "banner.jpg").suffix.lower() or ".jpg"
+    if kengaytma not in BANNER_KENGAYTMALAR:
+        raise HTTPException(400, "Faqat rasm (jpg, png yoki webp) yuboring.")
+    nom = f"{secrets.token_hex(10)}{kengaytma}"
+    yol = cfg.BANNER_DIR / nom
+    with yol.open("wb") as f:
+        shutil.copyfileobj(rasm.file, f)
+    bid = db.banner_qosh(nom, havola.strip(), tartib)
+    return {"ok": True, "id": bid}
+
+
+@app.put("/api/admin/banner/{bid}")
+async def a_banner_yangila(bid: int, d: dict, u=Depends(joriy_admin)):
+    ruxsat = {"havola", "tartib", "faol"}
+    db.banner_yangila(bid, **{k: v for k, v in d.items() if k in ruxsat})
+    return {"ok": True}
+
+
+@app.delete("/api/admin/banner/{bid}")
+async def a_banner_ochir(bid: int, u=Depends(joriy_admin)):
+    b = db.banner_ol(bid)
+    if b:
+        (cfg.BANNER_DIR / b["rasm"]).unlink(missing_ok=True)
+    db.banner_ochir(bid)
+    return {"ok": True}
+
+
 # --- Xavfsizlik ---
 
 @app.get("/api/admin/xavfsizlik")
@@ -500,4 +545,5 @@ async def xato_handler(request: Request, exc: HTTPException):
     return JSONResponse({"xato": exc.detail}, status_code=exc.status_code)
 
 
+app.mount("/bannerlar", StaticFiles(directory=str(cfg.BANNER_DIR)), name="bannerlar")
 app.mount("/", StaticFiles(directory=str(cfg.WEB_DIR), html=True), name="web")
